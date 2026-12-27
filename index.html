@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="data:,"><title>Bread Overhead</title>
+<style>
+:root{--ink:#3a2015;--cream:#fff3dc;--crust:#d98a36;--sky:#1f7a8c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#e9b98d;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px 14px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.chip{background:var(--cream);border-radius:14px;padding:6px 14px;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 #0003}
+.chip small{display:block;font-size:12px;font-weight:600;opacity:.75}
+#bar{height:8px;border-radius:8px;background:#fff8;margin-top:10px;overflow:hidden}
+#fill{height:100%;width:100%;background:var(--sky);transform-origin:left;transform:scaleX(0)}
+#say{position:absolute;left:0;right:0;top:19%;text-align:center;font-size:clamp(24px,6vw,42px);font-weight:800;color:var(--cream);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:0;transition:opacity .25s}
+#say.on{opacity:1;transition:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+#bell{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:88px;height:88px;border-radius:50%;background:#f3c03f;font-weight:800;font-size:20px;box-shadow:0 5px 0 #a8741a}
+#jump,#brake,#fast{position:fixed;width:88px;height:88px;border-radius:50%;font-weight:800;font-size:20px;background:var(--cream);box-shadow:0 5px 0 #b59a72;bottom:max(24px,env(safe-area-inset-bottom))}
+#jump{right:max(18px,env(safe-area-inset-right));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 106px)}
+#brake,#fast{left:max(18px,env(safe-area-inset-left))}
+#fast{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 106px)}
+#jump.on,#brake.on,#fast.on{transform:translateY(4px);box-shadow:0 1px 0 #b59a72;background:#ffd98a}
+body.riding #mute{bottom:auto;top:calc(max(12px,env(safe-area-inset-top)) + 86px)}
+.cue{animation:cue .4s infinite alternate}@keyframes cue{to{outline:7px solid #e8432e;outline-offset:3px}}
+.pad small{display:block;font-size:13px;font-weight:700;opacity:.7}
+/* Phones: jump and brake sit in the corners, under the thumbs. */
+@media (pointer:coarse){.pad small{display:none}
+#jump{bottom:max(24px,env(safe-area-inset-bottom))}#bell{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 106px)}}
+#how{display:grid;grid-template-columns:repeat(4,auto);gap:8px;margin:0 0 18px;padding:0;list-style:none}
+#how li{background:#3a2015b0;color:var(--cream);border-radius:14px;padding:9px 13px;font-size:15px;line-height:1.35}
+#how b{display:block;font-size:21px;color:#ffd98a}
+@media (max-width:640px){#how{grid-template-columns:1fr 1fr;width:100%;max-width:360px}}
+#bell:active,#bell.on{transform:translateY(4px);box-shadow:0 1px 0 #a8741a}
+#mute{position:fixed;left:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--cream);border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:20px 20px 9vh;text-align:center;background:linear-gradient(#0000 38%,#3a2015c9)}
+.panel[hidden],[hidden]{display:none!important}
+.panel h1{font-size:clamp(46px,12vw,104px);line-height:.92;margin:0 0 12px;color:var(--cream);letter-spacing:-.03em;font-weight:900}
+.panel p{color:var(--cream);font-size:18px;line-height:1.45;margin:0 0 18px;max-width:34ch}
+.go{background:#f3c03f;font-weight:800;font-size:24px;padding:15px 40px;border-radius:18px;box-shadow:0 5px 0 #a8741a}
+#start{background:linear-gradient(#3a201566,#0000 26%,#0000 46%,#3a2015d0);padding-top:max(26px,env(safe-area-inset-top));padding-bottom:max(5vh,env(safe-area-inset-bottom))}
+#start h1{margin-bottom:auto;text-shadow:0 4px 0 #3a2015}
+@media (min-width:700px){#start h1{font-size:clamp(44px,7vw,84px)}#start h1 br{display:none}}
+#stars{font-size:50px;color:#f3c03f;letter-spacing:6px;line-height:1.1}
+</style>
+  <script type="module" crossorigin src="./assets/index-BbLFSWM9.js"></script>
+</head>
+<body>
+<canvas id="c" aria-label="Bread Overhead game"></canvas>
+<div class="hud" id="hud" hidden>
+  <div class="row"><div class="chip"><span id="loaves">60</span><small>loaves</small></div><div class="chip" id="comboBox" hidden><span id="combo"></span><small>pay</small></div><div class="chip"><span id="time">0:00</span><small id="par"></small></div><div class="chip"><span id="coins">0</span><small>pounds</small></div></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="say" aria-live="polite"></div>
+</div>
+<button id="brake" class="pad" hidden>Brake<small>Down</small></button>
+<button id="fast" class="pad" hidden>Fast<small>Up</small></button>
+<button id="jump" class="pad" hidden>Jump<small>Space</small></button>
+<button id="bell" class="pad" hidden>Bell<small>B</small></button>
+<button id="mute">Sound on</button>
+<div class="panel" id="start"><h1>Bread <br>Overhead</h1><p>Pass under the baskets to fill them. Keep the tray level.</p><ul id="how"></ul><button class="go" id="play">Ride</button></div>
+<div class="panel" id="end" hidden><div id="stars"></div><h1 id="endTitle"></h1><p id="endText"></p><button class="go" id="again">Ride again</button></div>
+</body>
+</html>
